@@ -1260,8 +1260,55 @@ body.sg-bm-docked.sg-bm-open .bm-close{display:flex}
   background-repeat:no-repeat;
   display:flex;align-items:flex-end;
 }
-@media (max-width:767px){
+/* The portrait cut belongs to any narrow, upright screen, not to phones
+   alone — speke-ui.js chooses the file on this same condition, so the still
+   and the film must agree about when it applies. Upright, a tablet was
+   losing more than half the landscape film's width; turned on its side, a
+   phone was being given the portrait cut it has no use for. */
+@media (max-width:900px) and (orientation:portrait){
   .hero-video{background-image:var(--hero-still-mobile,var(--hero-still))}
+}
+
+@media (max-width:767px) and (orientation:portrait){
+  /* The portrait cut is 3:4. A phone hero is nearer 1:1.9, so covering it
+     scaled the film up by about half and cropped 30% of its width away:
+     a wide view of the resort and the lake arrived as a close-up of one
+     roof. Below, the film is fitted to the width instead, so the whole
+     frame survives.
+
+     The band it no longer fills is a blurred enlargement of the same
+     still rather than a bar, which is why ::before exists. It paints
+     over the element's own background and under the video, so no
+     z-index is needed — .hero-video clips the scale-up. */
+  .hero-video::before{
+    content:"";
+    position:absolute;inset:0;
+    background-image:var(--hero-still-mobile,var(--hero-still));
+    background-size:cover;
+    background-position:center;
+    filter:blur(26px) saturate(1.12);
+    transform:scale(1.2);
+  }
+  /* Top-anchored: the hero's copy sits at its foot, so the part of the
+     frame worth keeping clear is the top. Qualified by .hero-video
+     because the base .hero-media rule is declared after this block and
+     would otherwise win on source order.
+
+     The box is given the cut's own 3:4 shape rather than the hero's full
+     height, so its bottom edge is where the picture actually ends. That
+     is what lets the mask feather the film into the blurred band: a mask
+     over a full-height box would fade at the wrong place, and without it
+     the sharp frame met the blur at a visible seam. A cut of some other
+     shape still letterboxes inside the box rather than being cropped. */
+  .hero-video .hero-media{
+    inset:0 0 auto 0;
+    height:auto;
+    aspect-ratio:3/4;
+    object-fit:contain;
+    object-position:center top;
+    -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
+  }
 }
 .hero-media{
   position:absolute;inset:0;

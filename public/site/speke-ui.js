@@ -346,8 +346,16 @@
        carries it, and the pause button would have nothing to drive. */
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var metered = !!conn && (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
-    var phone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-    var src = (phone && video.getAttribute('data-mobile-src')) || video.getAttribute('data-src');
+
+    /* Width alone was the wrong test. An upright tablet is 768px or more,
+       so it was served the landscape film and cropped away more than half
+       its width; a phone on its side is under 767px, so it was served the
+       portrait cut it has no use for. Orientation is what actually decides
+       which shape fits, and the stylesheet switches the still to match on
+       exactly this condition. */
+    var upright = window.matchMedia
+      && window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches;
+    var src = (upright && video.getAttribute('data-mobile-src')) || video.getAttribute('data-src');
 
     if (reduced || metered || !src) {
       if (btn) btn.hidden = true;
