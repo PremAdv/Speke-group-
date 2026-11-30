@@ -1249,8 +1249,19 @@ body.sg-bm-docked.sg-bm-open .bm-close{display:flex}
      exactly, so the first thing a visitor sees is the film. */
   height:calc(100svh - var(--sg-header-h) - var(--bm-h));
   min-height:460px;
-  background:#1a0d11;              /* shows through before the poster paints */
+  /* The still carries the hero until the film has a frame to show, and on
+     its own for anyone on metered data or without scripts. It is a
+     background rather than the video's poster so that it paints with the
+     stylesheet, before any script has run. */
+  background-color:#1a0d11;
+  background-image:var(--hero-still);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
   display:flex;align-items:flex-end;
+}
+@media (max-width:767px){
+  .hero-video{background-image:var(--hero-still-mobile,var(--hero-still))}
 }
 .hero-media{
   position:absolute;inset:0;

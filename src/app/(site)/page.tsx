@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 };
 
 
+/** A URL wrapped for a CSS url(), for the hero still. The value is already
+ *  limited to an http(s) or site-root URL; quotes and parentheses are dropped
+ *  so it cannot escape the url() or the style attribute. */
+function cssUrl(value: unknown, fallback: string): string {
+  const v = String(value ?? '').trim();
+  const ok = v && /^(https?:|\/)/i.test(v) ? v : fallback;
+  return "url('" + ok.replace(/['"()\s]/g, '') + "')";
+}
+
 /** Today and tomorrow in Kampala, for the booking bar's date fields. */
 function bookingDates() {
   const today = kampalaToday();
@@ -167,14 +176,18 @@ export default async function HomePage() {
   ${header({ active: 'home', settings: s, cta: { label: 'BOOK NOW', href: BOOKING_ANCHOR }, hotels, resorts, apartments })}
 
   <!-- ================= HERO (video) ================= -->
-  <div class="hero-video">
-    <video class="hero-media" poster="${safeUrl(setting(s, 'hero_poster_url', '/assets/hero-paradise-poster.webp'), '')}"
-           data-mobile-src="${safeUrl(setting(s, 'hero_video_mobile_url', '/assets/hero-paradise-mobile.mp4'), '')}"
-           data-mobile-poster="${safeUrl(setting(s, 'hero_poster_mobile_url', '/assets/hero-paradise-mobile-poster.webp'), '')}"
-           autoplay muted loop playsinline preload="metadata"
-           aria-hidden="true" tabindex="-1">
-      <source src="${safeUrl(setting(s, 'hero_video_url', '/assets/hero-paradise.mp4'), '')}" type="video/mp4">
-    </video>
+  <!-- The still is a background on the hero itself, so it paints with the
+       stylesheet and is there before any script runs — and for anyone whose
+       scripts never arrive. The film carries no source in the markup: the
+       cut to play is decided in speke-ui.js. Shipping a source here meant a
+       phone began the landscape cut, had it abandoned mid-flight when the
+       portrait cut was swapped in, and sat on a black hero for half a
+       minute while the replacement queued behind the abandoned request. -->
+  <div class="hero-video" style="--hero-still:${cssUrl(setting(s, 'hero_poster_url', '/assets/hero-paradise-poster.webp'), '/assets/hero-paradise-poster.webp')};--hero-still-mobile:${cssUrl(setting(s, 'hero_poster_mobile_url', '/assets/hero-paradise-mobile-poster.webp'), '/assets/hero-paradise-mobile-poster.webp')}">
+    <video class="hero-media" autoplay muted loop playsinline preload="metadata"
+           aria-hidden="true" tabindex="-1"
+           data-src="${safeUrl(setting(s, 'hero_video_url', '/assets/hero-paradise.mp4'), '')}"
+           data-mobile-src="${safeUrl(setting(s, 'hero_video_mobile_url', '/assets/hero-paradise-mobile.mp4'), '')}"></video>
     <div class="scrim"></div>
     <div class="hero-copy">
       <div class="hero-rotator" data-hero-rotator>${heroHtml}

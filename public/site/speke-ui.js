@@ -335,17 +335,25 @@
     var btn = document.querySelector('.video-toggle');
     var userPaused = false;
 
-    /* Phones get the vertical cut of the film: the landscape one, cropped to
-       a tall hero, would show little more than the middle of each property.
-       <source media> is ignored by browsers, so the swap happens here. */
-    var portrait = video.getAttribute('data-mobile-src');
-    if (portrait && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
-      var portraitPoster = video.getAttribute('data-mobile-poster');
-      if (portraitPoster) video.setAttribute('poster', portraitPoster);
-      var source = video.querySelector('source');
-      if (source) source.setAttribute('src', portrait); else video.setAttribute('src', portrait);
-      video.load();
+    /* The markup ships no source at all, so nothing is in flight yet and the
+       right cut can simply be set once, here. The landscape film cropped to a
+       tall hero would show little more than the middle of each property, so a
+       phone gets the vertical cut. (Setting a source in the markup and
+       swapping it here is what used to wedge the hero: the abandoned request
+       for the first file held the replacement up for half a minute.)
+
+       Metered or very slow data gets no film at all — the hero's own still
+       carries it, and the pause button would have nothing to drive. */
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var metered = !!conn && (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
+    var phone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+    var src = (phone && video.getAttribute('data-mobile-src')) || video.getAttribute('data-src');
+
+    if (reduced || metered || !src) {
+      if (btn) btn.hidden = true;
+      return;
     }
+    video.src = src;
 
     /* Set these as properties, not markup: the canvas runtime rebuilds the
        DOM and drops the bare boolean attributes, which left the hero
@@ -362,23 +370,12 @@
       if (p && typeof p.catch === 'function') p.catch(function () {});
     }
 
-    /* Respect a reduced-motion preference: hold on the poster frame. */
-    if (reduced) {
-      video.autoplay = false;
-      video.pause();
-      userPaused = true;
-      if (btn) {
-        btn.setAttribute('aria-pressed', 'true');
-        btn.setAttribute('aria-label', 'Play background video');
-      }
-    } else {
-      attempt();
-      /* Autoplay can be refused before the first frame is ready; retry once
-         there is something to show. */
-      video.addEventListener('loadeddata', function () {
-        if (!userPaused && video.paused) attempt();
-      });
-    }
+    attempt();
+    /* Autoplay can be refused before the first frame is ready; retry once
+       there is something to show. */
+    video.addEventListener('loadeddata', function () {
+      if (!userPaused && video.paused) attempt();
+    });
 
     if (btn) {
       btn.addEventListener('click', function () {
