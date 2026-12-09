@@ -130,6 +130,31 @@ records by hand.
 
 ---
 
+## 3b. Please do this one first — a review address (one record, zero risk)
+
+Before any decision about the apex, we need **one** record added so that you and
+your colleagues can actually look at the new site. Nothing else changes: not the
+live site, not mail, not the other group websites.
+
+| Type | Name | Value | TTL |
+|---|---|---|---|
+| A | `new` (i.e. `new.spekegroup.com`) | `76.76.21.21` | 300 |
+
+That is the whole change. It creates a brand-new hostname that does not exist
+today, so it cannot disturb anything that currently works. Within a few minutes
+of adding it, `https://new.spekegroup.com` will show the new website, with its
+SSL certificate issued automatically.
+
+**Why we are asking for this rather than sending you a link.** The new site is
+hosted on Vercel, whose default preview addresses live under `vercel.app`. That
+domain does not resolve on Ugandan networks — we have confirmed it fails on both
+fixed-line and mobile data, with `ERR_NAME_NOT_RESOLVED`. So a `vercel.app` link
+is useless for review here. A custom hostname such as `new.spekegroup.com` is
+unaffected, and so is the live site once the apex is switched: **real visitors
+are never sent to a `vercel.app` address.**
+
+---
+
 ## 4. The alternatives, if you prefer not to change the apex yet
 
 **Launch on a subdomain first.** We point e.g. `new.spekegroup.com` at the new
